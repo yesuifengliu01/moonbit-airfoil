@@ -1,0 +1,11 @@
+MoonBit Airfoil
+Copyright 2026 yesuifengliu01
+
+This product is an original clean-room MoonBit implementation of 2D airfoil
+geometry, linear-strength vortex panel aerodynamics, integral boundary-layer
+theory, polar analysis, and offline visualization.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+No third-party source code or runtime dependencies are bundled. All aerodynamic
+methods follow publicly documented textbook formulations (see SOURCES.md).
