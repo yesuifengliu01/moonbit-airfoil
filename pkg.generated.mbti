@@ -1,0 +1,740 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "yesuifengliu/airfoil"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn analyze(Airfoil, FlowConditions) -> AeroResult raise AirfoilError
+
+pub fn analyze_ground_effect(Airfoil, Double, FlowConditions) -> GroundEffectResult raise AirfoilError
+
+pub fn analyze_inviscid(Airfoil, Double, mach? : Double, compressibility? : CompressibilityModel) -> AeroResult raise AirfoilError
+
+pub fn analyze_json(String, String) -> String
+
+pub fn analyze_multi_element(Array[AirfoilElement], FlowConditions, ref_chord? : Double, ref_x_moment? : Double) -> MultiElementResult raise AirfoilError
+
+pub fn analyze_thin_airfoil(Airfoil, Double, n_quad? : Int32) -> ThinAirfoilResult raise AirfoilError
+
+pub fn apply_compressibility(Double, Double, CompressibilityModel) -> Double
+
+pub fn audit_aero_result(Airfoil, AeroResult) -> AeroAuditCertificate
+
+pub fn benchmark_airfoil(String, n_panels? : Int32) -> Airfoil raise AirfoilError
+
+pub fn benchmark_names() -> Array[String]
+
+pub fn benchmarks_json() -> String
+
+pub fn bernstein_basis(Int32, Int32, Double) -> Double
+
+pub fn compare_json(String, String, String) -> String
+
+pub fn compare_polars(PolarTable, PolarTable, tol_cl? : Double, tol_cd? : Double, tol_cm? : Double) -> PolarDiffReport raise AirfoilError
+
+pub fn compute_critical_mach(Double, CompressibilityModel) -> Double?
+
+pub fn cp_critical_isentropic(Double) -> Double
+
+pub fn cst_class_function(Double, n1? : Double, n2? : Double) -> Double
+
+pub fn cst_fit_json(String, String) -> String
+
+pub fn deg_to_rad(Double) -> Double
+
+pub fn fit_cst(Airfoil, order? : Int32, n1? : Double, n2? : Double) -> CstFitResult raise AirfoilError
+
+pub fn ground_effect_json(String, String) -> String
+
+pub fn html_report_json(String, String) -> String
+
+pub fn integrate_wake_drag(SurfaceBoundaryLayer, SurfaceBoundaryLayer, steps? : Int32) -> Double
+
+pub fn joukowsky_exact(Double, Double, Double, n_panels? : Int32) -> JoukowskyExact raise AirfoilError
+
+pub fn march_surface_boundary_layer(String, Array[Double], Array[Double], Array[Double], Array[Double], Double, Double, Double, ncrit? : Double, transition_model? : TransitionModel) -> SurfaceBoundaryLayer
+
+pub fn multi_element_json(String, String) -> String
+
+pub fn multi_element_slotted_flap(flap_deflection_deg? : Double, n_main? : Int32, n_flap? : Int32) -> Array[AirfoilElement] raise AirfoilError
+
+pub fn multi_element_three_body(slat_deflection_deg? : Double, flap_deflection_deg? : Double, n_main? : Int32, n_aux? : Int32) -> Array[AirfoilElement] raise AirfoilError
+
+pub fn ncrit_from_turbulence(Double) -> Double raise AirfoilError
+
+pub fn optimize_airfoil_ld(CstAirfoil, FlowConditions, min_thickness? : Double, max_abs_cm? : Double, target_cl? : Double?, max_iter? : Int32, n_panels? : Int32) -> AirfoilOptResult raise AirfoilError
+
+pub fn optimize_inverse_cp(CstAirfoil, Airfoil, FlowConditions, max_iter? : Int32, n_panels? : Int32, tol_rms? : Double) -> InverseCpResult raise AirfoilError
+
+pub fn optimize_ld_json(String, String) -> String
+
+pub fn polar_json(String, String) -> String
+
+pub fn rad_to_deg(Double) -> Double
+
+pub fn render_airfoil_cp_svg(Airfoil, AeroResult, width? : Int32, height? : Int32) -> String
+
+pub fn render_html_report(Airfoil, AeroResult, PolarTable, AeroAuditCertificate) -> String
+
+pub fn render_multi_element_svg(MultiElementResult, width? : Int32, height? : Int32) -> String
+
+pub fn render_polar_svg(PolarTable, width? : Int32, height? : Int32) -> String
+
+pub fn render_wing_loading_svg(Wing3DResult, width? : Int32, height? : Int32) -> String
+
+pub fn run_monte_carlo_tolerance(Airfoil, FlowConditions, budget? : AeroToleranceBudget, n_trials? : Int32, seed? : UInt64, min_cl_spec? : Double?, max_cd_spec? : Double?, min_ld_spec? : Double?) -> MonteCarloToleranceReport raise AirfoilError
+
+pub fn run_polar_sweep(Airfoil, FlowConditions, Double, Double, Double) -> PolarTable raise AirfoilError
+
+pub fn run_tolerance_sensitivity(Airfoil, FlowConditions, budget? : AeroToleranceBudget) -> ToleranceSensitivityReport raise AirfoilError
+
+pub fn solve_cl_json(String, String) -> String
+
+pub fn solve_for_cl(Airfoil, FlowConditions, Double, alpha_min_deg? : Double, alpha_max_deg? : Double, tol? : Double) -> AeroResult raise AirfoilError
+
+pub fn solve_lifting_line(Wing3D, Airfoil, FlowConditions, n_terms? : Int32) -> Wing3DResult raise AirfoilError
+
+pub fn solve_lifting_line_section(Wing3D, String, Double, Double, Double, section_cd_profile? : Double, n_terms? : Int32) -> Wing3DResult raise AirfoilError
+
+pub fn solve_linear_system(Array[Double], Array[Double], Int32) -> Array[Double] raise AirfoilError
+
+pub fn svg_cp_json(String, String) -> String
+
+pub fn svg_multi_json(String, String) -> String
+
+pub fn svg_polar_json(String, String) -> String
+
+pub fn svg_wing_json(String, String) -> String
+
+pub fn thin_airfoil_json(String, String) -> String
+
+pub fn tolerance_json(String, String) -> String
+
+pub fn validate_dat_json(String) -> String
+
+pub fn wing3d_json(String, String) -> String
+
+pub fn xfoil_polar_json(String, String) -> String
+
+// Errors
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) suberror AirfoilError {
+  ParseError(Int32, String)
+  GeometryError(String)
+  InvalidParameter(String)
+  SingularSystem(String)
+  ConvergenceError(String)
+}
+
+// Types and methods
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct AeroAuditCertificate {
+  airfoil_name : String
+  alpha_deg : Double
+  all_passed : Bool
+  checks : Array[AuditCheck]
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct AeroResult {
+  airfoil_name : String
+  conditions : FlowConditions
+  cl : Double
+  cl_inviscid : Double
+  cl_circulation : Double
+  cd : Double
+  cd_friction : Double
+  cd_pressure : Double
+  cd_inviscid_residual : Double
+  cm_quarter_chord : Double
+  center_of_pressure_x : Double?
+  lift_to_drag : Double?
+  stagnation_x : Double
+  stagnation_y : Double
+  cp_min : Double
+  cp_min_x : Double
+  critical_mach : Double?
+  psi0 : Double
+  streamfunction_residual : Double
+  kutta_residual : Double
+  viscous_iterations : Int32
+  converged : Bool
+  nodes : Array[NodeAero]
+  upper_bl : SurfaceBoundaryLayer?
+  lower_bl : SurfaceBoundaryLayer?
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct AeroToleranceBudget {
+  thickness_sigma_frac : Double
+  camber_sigma_frac : Double
+  alpha_sigma_deg : Double
+  ncrit_sigma : Double
+  roughness_trip_prob : Double
+  roughness_xtr : Double
+}
+pub fn AeroToleranceBudget::standard() -> Self
+pub fn AeroToleranceBudget::validate(Self) -> Unit raise AirfoilError
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Airfoil {
+  name : String
+  points : Array[Point2D]
+}
+pub fn Airfoil::deflect_flap(Self, Double, Double, hinge_y_frac? : Double) -> Self raise AirfoilError
+pub fn Airfoil::from_dat(String) -> (Self, DatFormat) raise AirfoilError
+pub fn Airfoil::joukowsky(Double, Double, n_panels? : Int32) -> Self raise AirfoilError
+pub fn Airfoil::karman_trefftz(Double, Double, te_angle_deg? : Double, n_panels? : Int32) -> Self raise AirfoilError
+pub fn Airfoil::metrics(Self) -> AirfoilMetrics raise AirfoilError
+pub fn Airfoil::naca4(String, n_panels? : Int32, closed_te? : Bool) -> Self raise AirfoilError
+pub fn Airfoil::naca5(String, n_panels? : Int32, closed_te? : Bool) -> Self raise AirfoilError
+pub fn Airfoil::normalize_chord(Self) -> Self raise AirfoilError
+pub fn Airfoil::repanel_cosine(Self, Int32) -> Self raise AirfoilError
+pub fn Airfoil::scale_thickness_camber(Self, thickness_scale? : Double, camber_scale? : Double) -> Self raise AirfoilError
+pub fn Airfoil::to_lednicer_dat(Self, decimals? : Int32) -> String
+pub fn Airfoil::to_selig_dat(Self, decimals? : Int32) -> String
+pub fn Airfoil::validate(Self) -> ValidationReport
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct AirfoilElement {
+  name : String
+  airfoil : Airfoil
+  scale : Double
+  dx : Double
+  dy : Double
+  deflection_deg : Double
+  pivot_x : Double
+  pivot_y : Double
+}
+pub fn AirfoilElement::main(Airfoil) -> Self
+pub fn AirfoilElement::positioned(String, Airfoil, Double, Double, Double, Double, pivot_x? : Double, pivot_y? : Double) -> Self
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct AirfoilMetrics {
+  name : String
+  point_count : Int32
+  panel_count : Int32
+  chord : Double
+  max_thickness : Double
+  max_thickness_x : Double
+  max_camber : Double
+  max_camber_x : Double
+  leading_edge_radius : Double
+  trailing_edge_gap : Double
+  trailing_edge_angle_deg : Double
+  enclosed_area : Double
+  is_closed : Bool
+  min_panel_length : Double
+  max_panel_length : Double
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct AirfoilOptResult {
+  initial_cst : CstAirfoil
+  optimized_cst : CstAirfoil
+  optimized_airfoil : Airfoil
+  initial_cl : Double
+  final_cl : Double
+  initial_cd : Double
+  final_cd : Double
+  initial_ld : Double
+  final_ld : Double
+  initial_thickness : Double
+  final_thickness : Double
+  initial_cm : Double
+  final_cm : Double
+  iterations : Int32
+  converged : Bool
+  audit_passed : Bool
+  history_ld : Array[Double]
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct AuditCheck {
+  name : String
+  passed : Bool
+  actual : Double
+  tolerance : Double
+  detail : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum BoundaryLayerRegime {
+  Stagnation
+  Laminar
+  Transition
+  Turbulent
+  Separated
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct BoundaryLayerStation {
+  s : Double
+  x : Double
+  y : Double
+  ue : Double
+  theta : Double
+  delta_star : Double
+  h : Double
+  cf : Double
+  re_theta : Double
+  regime : BoundaryLayerRegime
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum CompressibilityModel {
+  Incompressible
+  PrandtlGlauert
+  KarmanTsien
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct CstAirfoil {
+  name : String
+  upper_weights : Array[Double]
+  lower_weights : Array[Double]
+  te_upper_y : Double
+  te_lower_y : Double
+  n1 : Double
+  n2 : Double
+}
+pub fn CstAirfoil::new(String, Array[Double], Array[Double], te_upper_y? : Double, te_lower_y? : Double, n1? : Double, n2? : Double) -> Self raise AirfoilError
+pub fn CstAirfoil::supercritical_preset() -> Self
+pub fn CstAirfoil::to_airfoil(Self, n_panels? : Int32) -> Airfoil raise AirfoilError
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct CstFitResult {
+  cst : CstAirfoil
+  order : Int32
+  rms_error : Double
+  max_error : Double
+  upper_rms : Double
+  lower_rms : Double
+  leading_edge_radius_est : Double
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum DatFormat {
+  Selig
+  Lednicer
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct ElementAeroResult {
+  name : String
+  chord : Double
+  nodes : Array[NodeAero]
+  cl : Double
+  cl_circulation : Double
+  cd : Double
+  cd_friction : Double
+  cd_pressure : Double
+  cd_inviscid_residual : Double
+  cm_ref : Double
+  cp_min : Double
+  streamfunction_value : Double
+  kutta_residual : Double
+  upper_bl : SurfaceBoundaryLayer?
+  lower_bl : SurfaceBoundaryLayer?
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct FlowConditions {
+  alpha_deg : Double
+  reynolds : Double
+  mach : Double
+  viscous : Bool
+  coupled : Bool
+  xtr_upper : Double
+  xtr_lower : Double
+  ncrit : Double
+  transition_model : TransitionModel
+  compressibility : CompressibilityModel
+  max_viscous_iter : Int32
+  relaxation : Double
+}
+pub fn FlowConditions::inviscid(Double) -> Self
+pub fn FlowConditions::validate(Self) -> Unit raise AirfoilError
+pub fn FlowConditions::viscous(Double, Double, mach? : Double, coupled? : Bool, xtr_upper? : Double, xtr_lower? : Double, ncrit? : Double, transition_model? : TransitionModel, compressibility? : CompressibilityModel) -> Self
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct GroundEffectResult {
+  airfoil_name : String
+  height_over_chord : Double
+  min_clearance_over_chord : Double
+  ground_y : Double
+  conditions : FlowConditions
+  cl : Double
+  cl_free_air : Double
+  cl_ratio : Double
+  cl_circulation : Double
+  cd : Double
+  cd_free_air : Double
+  cm_c4 : Double
+  cm_c4_free_air : Double
+  cp_min : Double
+  ground_streamfunction_residual : Double
+  body_streamfunction_residual : Double
+  kutta_residual : Double
+  nodes : Array[NodeAero]
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct InverseCpResult {
+  initial_cst : CstAirfoil
+  optimized_cst : CstAirfoil
+  optimized_airfoil : Airfoil
+  initial_rms_cp : Double
+  final_rms_cp : Double
+  reduction_ratio : Double
+  iterations : Int32
+  converged : Bool
+  final_aero : AeroResult
+  history_rms : Array[Double]
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct JoukowskyExact {
+  cl : Double
+  cm_quarter_chord : Double
+  points : Array[Point2D]
+  ue : Array[Double]
+  cp : Array[Double]
+}
+
+pub struct LUFactor {
+  n : Int32
+  lu : Array[Double]
+  piv : Array[Int32]
+  orig : Array[Double]
+}
+pub fn LUFactor::factorize(Array[Double], Int32) -> Self raise AirfoilError
+pub fn LUFactor::residual_inf(Self, Array[Double], Array[Double]) -> Double
+pub fn LUFactor::solve(Self, Array[Double], refine_steps? : Int32) -> Array[Double] raise AirfoilError
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct MetricDistribution {
+  mean : Double
+  std_dev : Double
+  min_val : Double
+  p10 : Double
+  p50 : Double
+  p90 : Double
+  max_val : Double
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct MonteCarloToleranceReport {
+  airfoil_name : String
+  seed : UInt64
+  trials_requested : Int32
+  trials_converged : Int32
+  roughness_trip_count : Int32
+  nominal_cl : Double
+  nominal_cd : Double
+  nominal_ld : Double
+  nominal_cm : Double
+  cl_dist : MetricDistribution
+  cd_dist : MetricDistribution
+  ld_dist : MetricDistribution
+  cm_dist : MetricDistribution
+  min_cl_spec : Double?
+  max_cd_spec : Double?
+  min_ld_spec : Double?
+  yield_pass_count : Int32
+  yield_pass_rate : Double
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct MultiElementResult {
+  ref_chord : Double
+  ref_x_moment : Double
+  conditions : FlowConditions
+  elements : Array[ElementAeroResult]
+  cl_total : Double
+  cl_circulation_total : Double
+  cd_total : Double
+  cd_friction_total : Double
+  cd_pressure_total : Double
+  cd_inviscid_residual_total : Double
+  cm_total : Double
+  lift_to_drag : Double?
+  streamfunction_residual : Double
+  kutta_max_residual : Double
+}
+
+pub struct MultiElementSolver {
+  ref_chord : Double
+  ref_x_moment : Double
+  total_dim : Int32
+  lu : LUFactor
+  sol_0 : Array[Double]
+  sol_90 : Array[Double]
+  // private fields
+}
+pub fn MultiElementSolver::build(Array[AirfoilElement], ref_chord? : Double, ref_x_moment? : Double) -> Self raise AirfoilError
+pub fn MultiElementSolver::solve(Self, FlowConditions) -> MultiElementResult raise AirfoilError
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct NodeAero {
+  index : Int32
+  x : Double
+  y : Double
+  s : Double
+  gamma : Double
+  ue : Double
+  cp_incompressible : Double
+  cp : Double
+}
+
+pub struct PanelSolver {
+  airfoil : Airfoil
+  n_nodes : Int32
+  n_panels : Int32
+  sharp_te : Bool
+  s_coord : Array[Double]
+  panel_len : Array[Double]
+  panel_tx : Array[Double]
+  panel_ty : Array[Double]
+  lu : LUFactor
+  gamma_0 : Array[Double]
+  psi_0 : Double
+  gamma_90 : Array[Double]
+  psi_90 : Double
+}
+pub fn PanelSolver::build(Airfoil) -> Self raise AirfoilError
+pub fn PanelSolver::solve(Self, FlowConditions) -> AeroResult raise AirfoilError
+pub fn PanelSolver::solve_inviscid(Self, FlowConditions) -> AeroResult raise AirfoilError
+pub fn PanelSolver::solve_with_blowing(Self, FlowConditions, Array[Double], Double) -> AeroResult raise AirfoilError
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Point2D {
+  x : Double
+  y : Double
+}
+pub fn Point2D::distance(Self, Self) -> Double
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct PolarDiffReport {
+  baseline_name : String
+  candidate_name : String
+  passed : Bool
+  max_abs_delta_cl : Double
+  max_abs_delta_cd : Double
+  max_abs_delta_cm : Double
+  tol_cl : Double
+  tol_cd : Double
+  tol_cm : Double
+  rows : Array[PolarDiffRow]
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct PolarDiffRow {
+  alpha_deg : Double
+  delta_cl : Double
+  delta_cd : Double
+  delta_cm : Double
+  passed : Bool
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct PolarPoint {
+  alpha_deg : Double
+  cl : Double
+  cd : Double
+  cd_friction : Double
+  cd_pressure : Double
+  cm_quarter_chord : Double
+  lift_to_drag : Double?
+  xtr_upper : Double?
+  xtr_lower : Double?
+  sep_upper : Double?
+  sep_lower : Double?
+  cp_min : Double
+  converged : Bool
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct PolarTable {
+  airfoil_name : String
+  reynolds : Double
+  mach : Double
+  viscous : Bool
+  coupled : Bool
+  points : Array[PolarPoint]
+  cl_max : Double?
+  alpha_cl_max_deg : Double?
+  cd_min : Double?
+  alpha_cd_min_deg : Double?
+  ld_max : Double?
+  alpha_ld_max_deg : Double?
+  alpha_zero_lift_deg : Double?
+  cl_alpha_per_rad : Double?
+  aerodynamic_center_x : Double?
+  cm_ac : Double?
+}
+pub fn PolarTable::to_xfoil_polar(Self) -> String
+
+pub struct SplitMix64 {
+  mut state : UInt64
+}
+pub fn SplitMix64::new(UInt64) -> Self
+pub fn SplitMix64::next_normal(Self) -> Double
+pub fn SplitMix64::next_u64(Self) -> UInt64
+pub fn SplitMix64::next_uniform(Self) -> Double
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct SurfaceBoundaryLayer {
+  surface : String
+  stations : Array[BoundaryLayerStation]
+  transition_x : Double?
+  transition_s : Double?
+  forced_trip : Bool
+  laminar_separation_bubble : Bool
+  separation_x : Double?
+  te_theta : Double
+  te_delta_star : Double
+  te_h : Double
+  te_ue : Double
+  max_n_factor : Double
+  cd_squire_young : Double
+  cd_friction : Double
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct ThinAirfoilResult {
+  airfoil_name : String
+  alpha_deg : Double
+  a0 : Double
+  a1 : Double
+  a2 : Double
+  a3 : Double
+  alpha_zero_lift_deg : Double
+  cl : Double
+  cl_alpha_per_rad : Double
+  cm_quarter_chord : Double
+  cm_leading_edge : Double
+  aerodynamic_center_x : Double
+  center_of_pressure_x : Double?
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct ToleranceSensitivityItem {
+  parameter : String
+  perturbation_desc : String
+  delta_cl_plus : Double
+  delta_cl_minus : Double
+  delta_cd_plus : Double
+  delta_cd_minus : Double
+  delta_ld_plus : Double
+  delta_ld_minus : Double
+  delta_cm_plus : Double
+  delta_cm_minus : Double
+  rss_cd_contribution : Double
+  rss_ld_contribution : Double
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct ToleranceSensitivityReport {
+  airfoil_name : String
+  nominal_cl : Double
+  nominal_cd : Double
+  nominal_ld : Double
+  nominal_cm : Double
+  items : Array[ToleranceSensitivityItem]
+  rss_cl_sigma : Double
+  rss_cd_sigma : Double
+  rss_ld_sigma : Double
+  rss_cm_sigma : Double
+  roughness_cd_penalty_pct : Double
+  roughness_ld_loss_pct : Double
+  dominant_cd_driver : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum TransitionModel {
+  EnEnvelope
+  Michel
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct ValidationIssue {
+  code : String
+  severity : String
+  message : String
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct ValidationReport {
+  valid : Bool
+  issues : Array[ValidationIssue]
+  metrics : AirfoilMetrics?
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct Wing3D {
+  name : String
+  span : Double
+  root_chord : Double
+  tip_chord : Double
+  twist_deg : Double
+  planform : WingPlanform
+}
+pub fn Wing3D::area(Self) -> Double
+pub fn Wing3D::aspect_ratio(Self) -> Double
+pub fn Wing3D::chord_at_theta(Self, Double) -> Double
+pub fn Wing3D::elliptic(String, Double, Double, twist_deg? : Double) -> Self raise AirfoilError
+pub fn Wing3D::mean_aerodynamic_chord(Self) -> Double
+pub fn Wing3D::tapered(String, Double, Double, Double, twist_deg? : Double) -> Self raise AirfoilError
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct Wing3DResult {
+  wing : Wing3D
+  airfoil_name : String
+  alpha_deg : Double
+  area : Double
+  aspect_ratio : Double
+  mean_aerodynamic_chord : Double
+  section_cl_alpha_per_rad : Double
+  section_alpha_zero_lift_deg : Double
+  cl_3d : Double
+  cl_alpha_3d_per_rad : Double
+  cd_induced : Double
+  cd_profile : Double
+  cd_total : Double
+  oswald_efficiency : Double
+  induced_drag_factor_delta : Double
+  lift_to_drag_3d : Double?
+  root_bending_coeff : Double
+  spanwise_cp_eta : Double
+  fourier_odd_coeffs : Array[Double]
+  stations : Array[WingSpanStation]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum WingPlanform {
+  Tapered
+  Elliptic
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct WingSpanStation {
+  theta_rad : Double
+  y : Double
+  eta : Double
+  chord : Double
+  twist_deg : Double
+  alpha_induced_deg : Double
+  alpha_effective_deg : Double
+  gamma : Double
+  cl_local : Double
+  cd_profile_local : Double
+  lift_per_span : Double
+}
+
+// Type aliases
+
+// Traits
