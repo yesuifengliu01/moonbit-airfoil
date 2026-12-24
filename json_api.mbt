@@ -225,10 +225,15 @@ pub fn analyze_json(source_text : String, options_json : String) -> String {
     let cond = flow_from_options(fields)
     let res = analyze(foil, cond)
     let cert = audit_aero_result(foil, res)
+    let wake_cd : Json = match (res.upper_bl, res.lower_bl) {
+      (Some(u), Some(l)) => ToJson::to_json(integrate_wake_drag(u, l))
+      _ => Json::null()
+    }
     {
       "ok": true,
       "schema": "moonbit.airfoil.v1",
       "source_kind": ToJson::to_json(kind),
+      "wake_cd": wake_cd,
       "result": ToJson::to_json(res),
       "audit": ToJson::to_json(cert),
     }
@@ -541,6 +546,43 @@ pub fn optimize_ld_json(source_text : String, options_json : String) -> String {
       "schema": "moonbit.airfoil.v1",
       "source_kind": ToJson::to_json(kind),
       "optimization": ToJson::to_json(opt),
+    }
+  } catch {
+    err => return error_envelope(err)
+  }
+  payload.stringify()
+}
+
+///|
+/// JSON boundary: Levenberg-Marquardt DLS inverse-Cp airfoil designer driving a
+/// starting airfoil's CST weights to match a target airfoil's surface Cp(x) profile.
+pub fn inverse_cp_json(
+  start_source : String,
+  target_source : String,
+  options_json : String,
+) -> String {
+  let payload : Json = try {
+    let fields = parse_options_map(options_json)
+    let (start_foil, _) = resolve_airfoil(start_source, Map([]))
+    let (target_foil, _) = resolve_airfoil(target_source, Map([]))
+    let cond = flow_from_options(fields)
+    let order = opt_int(fields, "order", 4)
+    let max_iter = opt_int(fields, "max_iter", 10)
+    let n_panels = opt_int(fields, "n_panels", 64)
+    let tol_rms = opt_num(fields, "tol_rms", 8.0e-3)
+    let cst0 = fit_cst(start_foil, order~).cst
+    let inv = optimize_inverse_cp(
+      cst0,
+      target_foil,
+      cond,
+      max_iter~,
+      n_panels~,
+      tol_rms~,
+    )
+    {
+      "ok": true,
+      "schema": "moonbit.airfoil.v1",
+      "inverse_cp": ToJson::to_json(inv),
     }
   } catch {
     err => return error_envelope(err)

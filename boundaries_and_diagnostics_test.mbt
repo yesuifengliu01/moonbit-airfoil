@@ -698,6 +698,11 @@ test "all JSON boundary endpoints return schema-versioned ok envelopes on valid 
       "naca0012", "{\"alpha_start_deg\":0,\"alpha_end_deg\":2,\"alpha_step_deg\":2,\"viscous\":false}",
     ).contains("alpha"),
   )
+  assert_true(
+    @airfoil.inverse_cp_json(
+      "naca0012", "naca2412", "{\"alpha_deg\":3.0,\"viscous\":false,\"max_iter\":5}",
+    ).contains("\"reduction_ratio\""),
+  )
 }
 
 ///|

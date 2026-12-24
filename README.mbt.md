@@ -80,7 +80,7 @@ test {
 }
 ```
 
-## 5. Kulfan CST Parameterization & Supercritical Preset
+## 5. Kulfan CST Parameterization, Supercritical Preset & DLS Inverse-Cp Design
 
 ```mbt check
 ///|
@@ -91,6 +91,19 @@ test {
   let sc = @airfoil.CstAirfoil::supercritical_preset().to_airfoil(n_panels=100)
   let res = @airfoil.analyze(sc, @airfoil.FlowConditions::viscous(2.0, 2.0e6))
   assert_true(@airfoil.audit_aero_result(sc, res).all_passed)
+
+  let start_cst = @airfoil.fit_cst(
+      @airfoil.Airfoil::naca4("0012", n_panels=80),
+      order=4,
+    ).cst
+  let inv = @airfoil.optimize_inverse_cp(
+    start_cst,
+    @airfoil.Airfoil::naca4("2412", n_panels=80),
+    @airfoil.FlowConditions::inviscid(3.0),
+    max_iter=6,
+    n_panels=64,
+  )
+  assert_true(inv.reduction_ratio > 20.0)
 }
 ```
 

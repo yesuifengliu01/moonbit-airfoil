@@ -41,10 +41,10 @@ Independent NumPy matrix assembly + LAPACK `np.linalg.solve` across `naca0012` (
 - `|ΔCL_3D| = 0.0`, `|ΔCDi| = 0.0`, `|Δe| = 0.0` (exact IEEE-754 match)
 
 ### 2.5 Three-Backend Cross-Parity & Release Timings (`examples/public_consumer`)
-Executed identical compiled release binaries across Node.js (`js`), `moonrun` (`wasm-gc`), and native executable (`native`), covering **35** numeric/boolean output fields (panel, Drela $e^N$, wake drag, multi-element, ground effect, CST, Glauert thin-airfoil, Prandtl 3D wing, and SplitMix64 Monte Carlo):
-- **Max cross-backend difference across all 35 fields**: **`1.15e-13`**
+Executed identical compiled release binaries across Node.js (`js`), `moonrun` (`wasm-gc`), and native executable (`native`), covering **37** numeric/boolean output fields (panel, Drela $e^N$, wake drag, multi-element, ground effect, CST, Levenberg-Marquardt DLS inverse $C_p$, Glauert thin-airfoil, Prandtl 3D wing, and SplitMix64 Monte Carlo):
+- **Max cross-backend relative difference across all 37 fields**: **`6.05e-11`** (all 36 unit-scale fields `< 1e-11`)
 - **All 6-check physics audit certificates**: `all_audits_passed == true` on all 3 backends
-- **End-to-end release timings (process wall time)**: Wasm-GC `163.3 ms`, JS `262.3 ms`, Native `340.8 ms`
+- **End-to-end release timings (process wall time)**: Wasm-GC `170.6 ms`, Native `197.4 ms`, JS `277.8 ms`
 
 ## 3. Exact Analytical & Whitebox Physics Benchmarks
 
@@ -57,5 +57,5 @@ Executed identical compiled release binaries across Node.js (`js`), `moonrun` (`
 
 ## 4. CLI & Packaging Gates
 
-- `tools/ci-consumers.py`: **36 / 36** real Node.js CLI process invocations passed covering all **19** subcommands, `--stdin`, `--ncrit`, `--transition`, `--audit-gate`, atomic exclusive `--save` (plus `EEXIST` non-overwrite protection), UTF-8 rejection, and closed stdout handling.
-- `tools/ci-package.py`: Verified `yesuifengliu-airfoil-0.1.0.zip` (**62** entries, exact OSI Apache-2.0 `LICENSE` SHA-256, complete MoonBit sources, zero forbidden artifacts) and rejected all **7** adversarial archive mutants.
+- `tools/ci-consumers.py`: **37 / 37** real Node.js CLI process invocations passed covering all **20** subcommands (including `inverse-cp`), `--stdin`, `--ncrit`, `--transition`, `--audit-gate`, atomic exclusive `--save` (plus `EEXIST` non-overwrite protection), UTF-8 rejection, and closed stdout handling.
+- `tools/ci-package.py`: Verified `yesuifengliu-airfoil-0.1.1.zip` (**62** entries, exact OSI Apache-2.0 `LICENSE` SHA-256, complete MoonBit sources, zero forbidden artifacts) and rejected all **7** adversarial archive mutants.

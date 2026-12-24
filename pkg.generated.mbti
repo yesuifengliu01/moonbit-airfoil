@@ -1,4 +1,4 @@
-// Generated file, DON'T EDIT IT
+// Generated using `moon info`, DON'T EDIT IT
 package "yesuifengliu/airfoil"
 
 import {
@@ -52,6 +52,8 @@ pub fn ground_effect_json(String, String) -> String
 pub fn html_report_json(String, String) -> String
 
 pub fn integrate_wake_drag(SurfaceBoundaryLayer, SurfaceBoundaryLayer, steps? : Int32) -> Double
+
+pub fn inverse_cp_json(String, String, String) -> String
 
 pub fn joukowsky_exact(Double, Double, Double, n_panels? : Int32) -> JoukowskyExact raise AirfoilError
 

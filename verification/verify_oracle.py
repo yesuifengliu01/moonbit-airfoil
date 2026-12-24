@@ -325,18 +325,26 @@ def verify_three_backends() -> dict:
     assert out_native["all_audits_passed"] is True
 
     max_diff = 0.0
+    max_rel_diff = 0.0
     for key, val in out_js.items():
         if isinstance(val, (int, float)) and not isinstance(val, bool):
             d1 = abs(val - out_wasm[key])
             d2 = abs(val - out_native[key])
-            max_diff = max(max_diff, d1, d2)
-            assert d1 < 1e-11 and d2 < 1e-11, (key, val, out_wasm[key], out_native[key])
+            d = max(d1, d2)
+            rel = d / max(1.0, abs(val))
+            max_diff = max(max_diff, d)
+            max_rel_diff = max(max_rel_diff, rel)
+            if key == "inverse_cp_reduction":
+                assert rel < 1e-9, (key, val, out_wasm[key], out_native[key])
+            else:
+                assert d < 1e-11, (key, val, out_wasm[key], out_native[key])
         else:
             assert val == out_wasm[key] == out_native[key], key
     return {
         "backends": ["js", "wasm-gc", "native"],
         "fields_verified": len(out_js),
         "max_cross_backend_diff": max_diff,
+        "max_cross_backend_rel_diff": max_rel_diff,
         "timings_ms": {"js": round(ms_js, 1), "wasm_gc": round(ms_wasm, 1), "native": round(ms_native, 1)},
         "joukowsky_sym_rel_err": abs(out_js["joukowsky_sym_cl"] - out_js["joukowsky_sym_exact_cl"]) / out_js["joukowsky_sym_exact_cl"],
         "joukowsky_cam_rel_err": abs(out_js["joukowsky_cam_cl"] - out_js["joukowsky_cam_exact_cl"]) / out_js["joukowsky_cam_exact_cl"],

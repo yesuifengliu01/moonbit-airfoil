@@ -26,6 +26,7 @@ Commands:
   multi    <preset> [opts]      Multi-element solver (presets: slotted_flap | three_body)
   ground-effect <source> [opts] Exact method-of-images ground-effect solver (--height H/c)
   cst-fit  <source> [opts]      Kulfan CST Bernstein least-squares parameterization fit
+  inverse-cp <start> <tgt> [o]  Levenberg-Marquardt DLS inverse-Cp airfoil designer
   optimize <source> [opts]      Constrained Levenberg-Marquardt DLS cruise L/D optimizer
   thin     <source> [opts]      Glauert classical thin-airfoil Fourier camber theory
   wing3d   <source> [opts]      Coupled 2D-to-3D Prandtl finite-wing lifting-line solver
@@ -265,6 +266,8 @@ try {
         opts.tol_cd = parseNumber(args[++i], a);
       } else if (a === '--tol-cm') {
         opts.tol_cm = parseNumber(args[++i], a);
+      } else if (a === '--tol-rms') {
+        opts.tol_rms = parseNumber(args[++i], a);
       } else if (a.startsWith('--')) {
         throw new Error('Unknown option: ' + a);
       } else {
@@ -331,6 +334,13 @@ try {
       if (positional.length !== 1) throw new Error('cst-fit requires 1 <source>');
       const src = loadSource(positional[0], useStdin);
       const out = core.cst_fit_json(src, optsJson);
+      emitOutput(out, savePath, true);
+      if (!JSON.parse(out).ok) process.exitCode = 2;
+    } else if (cmd === 'inverse-cp') {
+      if (positional.length !== 2) throw new Error('inverse-cp requires <start> <target>');
+      const startSrc = loadSource(positional[0], false);
+      const targetSrc = loadSource(positional[1], useStdin);
+      const out = core.inverse_cp_json(startSrc, targetSrc, optsJson);
       emitOutput(out, savePath, true);
       if (!JSON.parse(out).ok) process.exitCode = 2;
     } else if (cmd === 'optimize') {

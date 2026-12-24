@@ -12,7 +12,7 @@ fn main raise {
     10.0,
     2.0,
   )
-  println("=== MoonBit Airfoil v0.1.0 ===")
+  println("=== MoonBit Airfoil v0.1.1 ===")
   println(
     "Airfoil: " +
     metrics.name +

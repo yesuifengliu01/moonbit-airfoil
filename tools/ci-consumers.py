@@ -61,7 +61,7 @@ def main() -> None:
         # 4. Single-point viscous analyze (Drela e^N & Michel) with --audit-gate and --stdin parity
         p = run(["analyze", str(ROOT / "examples" / "naca2412.dat"), "--alpha", "4", "--re", "1000000", "--ncrit", "9", "--transition", "en", "--audit-gate"], 0)
         a1 = json.loads(p.stdout)
-        assert a1["ok"] is True and a1["audit"]["all_passed"] is True
+        assert a1["ok"] is True and a1["audit"]["all_passed"] is True and a1["wake_cd"] > 0.004
         assert 0.55 < a1["result"]["cl"] < 0.80 and 0.004 < a1["result"]["cd"] < 0.015
 
         dat_bytes = (ROOT / "examples" / "naca2412.dat").read_bytes()
@@ -112,10 +112,14 @@ def main() -> None:
         assert ge["ok"] is True and ge["result"]["ground_streamfunction_residual"] < 1e-12
         assert ge["result"]["cl_ratio"] > 1.05
 
-        # 11. Kulfan CST fit and Levenberg-Marquardt DLS cruise L/D optimizer
+        # 11. Kulfan CST fit, Levenberg-Marquardt DLS inverse-Cp, and cruise L/D optimizer
         p = run(["cst-fit", "naca2412", "--order", "6"], 0)
         cf = json.loads(p.stdout)
         assert cf["ok"] is True and cf["fit"]["rms_error"] < 5e-4
+
+        p = run(["inverse-cp", "naca0012", "naca2412", "--alpha", "3", "--inviscid", "--max-iter", "6"], 0)
+        icp = json.loads(p.stdout)
+        assert icp["ok"] is True and icp["inverse_cp"]["reduction_ratio"] > 20.0
 
         p = run(["optimize", "naca0012", "--alpha", "3", "--re", "1500000", "--min-thickness", "0.10", "--max-iter", "6", "--audit-gate"], 0)
         op = json.loads(p.stdout)
@@ -155,7 +159,7 @@ def main() -> None:
         assert p.stdout.startswith(b"<svg ") and b"</svg>" in p.stdout
 
         p = run(["report", "naca2412", "--alpha", "4", "--alpha-start", "0", "--alpha-end", "6", "--alpha-step", "2", "--audit-gate"], 0)
-        assert p.stdout.startswith(b"<!DOCTYPE html>") and b"AUDIT PASSED (6/6)" in p.stdout
+        assert p.stdout.startswith(b"<!DOCTYPE html>") and b"AUDIT PASSED (6/6)" in p.stdout and b"Wake Drag CD" in p.stdout
 
         # 15. Exclusive atomic --save creates new file cleanly and refuses to overwrite existing file (exit 2)
         saved_report = tmp / "report_out.html"

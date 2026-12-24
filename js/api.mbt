@@ -96,6 +96,16 @@ pub fn optimize_ld_json(source_text : String, options_json : String) -> String {
 }
 
 ///|
+#export_name("inverse_cp_json")
+pub fn inverse_cp_json(
+  start_source : String,
+  target_source : String,
+  options_json : String,
+) -> String {
+  @airfoil.inverse_cp_json(start_source, target_source, options_json)
+}
+
+///|
 #export_name("thin_airfoil_json")
 pub fn thin_airfoil_json(source_text : String, options_json : String) -> String {
   @airfoil.thin_airfoil_json(source_text, options_json)

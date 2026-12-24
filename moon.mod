@@ -1,6 +1,6 @@
 name = "yesuifengliu/airfoil"
 
-version = "0.1.0"
+version = "0.1.1"
 
 readme = "README.md"
 
@@ -14,11 +14,11 @@ keywords = [
   "xfoil",
   "panel-method",
   "boundary-layer",
-  "naca",
+  "lifting-line",
+  "cst-optimizer",
   "cfd",
-  "simulation",
 ]
 
 preferred_target = "wasm-gc"
 
-description = "Pure MoonBit 2D airfoil aerodynamics engine: Selig/Lednicer I/O, NACA/Joukowsky geometry, linear-vorticity panel method, Thwaites/Head viscous boundary layer, polar sweeps, conservation audits, and SVG/HTML reports"
+description = "Pure MoonBit aerodynamics & design suite: Selig/Lednicer I/O, NACA/conformal/CST airfoils, linear-vorticity panel method, Drela e^N viscous BL & wake drag, multi-element & ground effect, DLS inverse-Cp & L/D optimizer, Prandtl 3D lifting-line, SplitMix64 tolerance, conservation audits & SVG/HTML reports"

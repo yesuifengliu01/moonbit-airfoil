@@ -58,7 +58,7 @@ fn main raise {
     @airfoil.FlowConditions::inviscid(6.0),
   )
 
-  // Kulfan CST fit + supercritical preset
+  // Kulfan CST fit + supercritical preset + DLS inverse-Cp
   let cst_fit = @airfoil.fit_cst(n2412, order=6)
   let sc_foil = @airfoil.CstAirfoil::supercritical_preset().to_airfoil(
     n_panels=100,
@@ -66,6 +66,13 @@ fn main raise {
   let r_sc = @airfoil.analyze(
     sc_foil,
     @airfoil.FlowConditions::viscous(2.0, 2.0e6),
+  )
+  let inv_cp = @airfoil.optimize_inverse_cp(
+    @airfoil.fit_cst(@airfoil.Airfoil::naca4("0012", n_panels=64), order=4).cst,
+    @airfoil.Airfoil::naca4("2412", n_panels=64),
+    @airfoil.FlowConditions::inviscid(3.0),
+    max_iter=6,
+    n_panels=64,
   )
 
   // Glauert thin-airfoil theory
@@ -136,6 +143,8 @@ fn main raise {
     "cst_fit_rms": ToJson::to_json(cst_fit.rms_error),
     "cst_supercritical_cl": ToJson::to_json(r_sc.cl),
     "cst_supercritical_cd": ToJson::to_json(r_sc.cd),
+    "inverse_cp_final_rms": ToJson::to_json(inv_cp.final_rms_cp),
+    "inverse_cp_reduction": ToJson::to_json(inv_cp.reduction_ratio),
     "thin_airfoil_alpha_l0": ToJson::to_json(r_thin.alpha_zero_lift_deg),
     "thin_airfoil_cm": ToJson::to_json(r_thin.cm_quarter_chord),
     "wing3d_elliptic_cl": ToJson::to_json(r_ell.cl_3d),

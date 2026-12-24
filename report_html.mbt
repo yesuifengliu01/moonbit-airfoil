@@ -49,28 +49,54 @@ pub fn render_html_report(
   )
   buf.write_string(xml_escape(result.airfoil_name))
   buf.write_string(
-    "</h1><div style=\"color:#475569;font-size:13px\">MoonBit Airfoil v0.1.0 | alpha=",
+    "</h1><div style=\"color:#475569;font-size:13px\">MoonBit Airfoil v0.1.1 | alpha=",
   )
   buf.write_string(fmt_fixed(result.conditions.alpha_deg, 2))
   buf.write_string(" deg | Re=")
   buf.write_string(fmt_fixed(result.conditions.reynolds / 1.0e6, 2))
   buf.write_string("e6 | Mach=")
   buf.write_string(fmt_fixed(result.conditions.mach, 2))
+  if result.conditions.viscous {
+    let tr_name = match result.conditions.transition_model {
+      EnEnvelope =>
+        "Drela e^N (Ncrit=" + fmt_fixed(result.conditions.ncrit, 1) + ")"
+      Michel => "Michel"
+    }
+    buf.write_string(" | Transition=" + tr_name)
+  }
   buf.write_string("</div></div>\n<span class=\"badge\">")
   buf.write_string(badge_text)
   buf.write_string("</span>\n</header>\n")
 
   // KPI cards
+  let wake_str = match (result.upper_bl, result.lower_bl) {
+    (Some(u), Some(l)) => fmt_fixed(integrate_wake_drag(u, l), 5)
+    _ => "N/A"
+  }
+  let nmax_str = match (result.upper_bl, result.lower_bl) {
+    (Some(u), Some(l)) =>
+      fmt_fixed(max_double(u.max_n_factor, l.max_n_factor), 2)
+    _ => "N/A"
+  }
   buf.write_string("<section class=\"cards\">\n")
   let cards = [
     ("Lift Coefficient CL", fmt_fixed(result.cl, 4)),
-    ("Drag Coefficient CD", fmt_fixed(result.cd, 5)),
+    ("Drag CD (Squire-Young)", fmt_fixed(result.cd, 5)),
+    ("Wake Drag CD (Integral)", wake_str),
     ("Lift-to-Drag L/D", ld_str),
     ("Moment CM (c/4)", fmt_fixed(result.cm_quarter_chord, 4)),
     ("Critical Mach Mcr", mcr_str),
     ("Aerodynamic Center", xac_str),
     ("Peak Polar (L/D)max", ldmax_str),
+    (
+      "Drag CDf / CDp",
+      fmt_fixed(result.cd_friction, 5) +
+      " / " +
+      fmt_fixed(result.cd_pressure, 5),
+    ),
+    ("Max e^N Factor", nmax_str),
     ("Min Cp", fmt_fixed(result.cp_min, 3)),
+    ("Streamfn Residual", fmt_fixed(result.streamfunction_residual, 6)),
   ]
   for pair in cards {
     buf.write_string("<div class=\"card\"><label>")
