@@ -1,0 +1,5 @@
+import {
+  "yesuifengliu/airfoil",
+}
+
+pkgtype(kind: "executable")
