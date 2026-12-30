@@ -65,12 +65,18 @@ jobs:
       - name: Verify Node.js CLI consumer contracts
         run: python3 tools/ci-consumers.py
 
+      - name: Verify standalone external public-package consumer on JS, Wasm-GC, and Native
+        run: python3 tools/ci-public-consumer.py
+
       - name: Run standalone MoonBit CLI examples across backends
         run: |
           moon run cmd/main --target js
           moon run cmd/main --target wasm-gc
           moon run cmd/render_report --target wasm-gc > /tmp/naca2412_report.html
           head -n 3 /tmp/naca2412_report.html
+
+      - name: Measure 5-run median Release performance across JS, Wasm-GC, and Native
+        run: python3 tools/bench_perf.py
 
       - name: Run independent Python+NumPy panel oracle and 3-backend parity verification
         run: |
