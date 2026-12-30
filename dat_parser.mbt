@@ -196,17 +196,16 @@ pub fn Airfoil::from_dat(
   let mut is_lednicer = false
   let mut nu = 0
   let mut nl = 0
-  if try_parse_pair(entries[start_idx].2) is Some((a, b)) {
-    match (is_positive_integer_count(a), is_positive_integer_count(b)) {
-      (Some(ca), Some(cb)) =>
-        if ca + cb == remaining && a > 1.5 && b > 1.5 {
-          is_lednicer = true
-          nu = ca
-          nl = cb
-          start_idx += 1
-        }
-      _ => ()
-    }
+  if try_parse_pair(entries[start_idx].2) is Some((a, b)) &&
+    is_positive_integer_count(a) is Some(ca) &&
+    is_positive_integer_count(b) is Some(cb) &&
+    ca + cb == remaining &&
+    a > 1.5 &&
+    b > 1.5 {
+    is_lednicer = true
+    nu = ca
+    nl = cb
+    start_idx += 1
   }
   let parsed : Array[Point2D] = []
   for i in start_idx..<entries.length() {

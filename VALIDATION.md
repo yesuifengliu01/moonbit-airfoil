@@ -8,13 +8,13 @@ Environment verified locally:
 
 ## 1. Compiler, Format, Interface & Test Matrix
 
-- `python tools/check-moonc-version.py`: `moonc 1.0.0-rc3` passes (`>= 1.0.0-rc1`)
+- `python tools/check-moonc-version.py`: `moonc 1.0.0-rc3` passes (`>= 1.0.0-rc3`)
 - `moon fmt --check`: 0 formatting diffs
 - `moon info --target wasm-gc`: all 4 `.mbti` generated interfaces strictly up to date (`git diff --exit-code -- '*.mbti'` clean)
 - `moon check --target all --deny-warn`: 0 warnings, 0 errors
-- `moon test --target js --deny-warn`: **89 / 89 passed** (74 blackbox unit/integration tests + 8 whitebox invariant tests + 7 executable `README.mbt.md` doctests)
-- `moon test --target wasm-gc --deny-warn`: **89 / 89 passed**
-- `moon test --target native --deny-warn`: **89 / 89 passed**
+- `moon test --target js --deny-warn` & `--release --deny-warn`: **89 / 89 passed** (74 blackbox unit/integration tests + 8 whitebox invariant tests + 7 executable `README.mbt.md` doctests)
+- `moon test --target wasm-gc --deny-warn` & `--release --deny-warn`: **89 / 89 passed**
+- `moon test --target native --deny-warn` & `--release --deny-warn`: **89 / 89 passed**
 - `moon build --target {js,wasm-gc,native} --release --deny-warn`: all 3 release targets built cleanly
 
 ## 2. Independent 5-Oracle Python + NumPy Verification (`verification/verify_oracle.py`)
@@ -44,7 +44,7 @@ Independent NumPy matrix assembly + LAPACK `np.linalg.solve` across `naca0012` (
 Executed identical compiled release binaries (`examples/public_consumer`) across Node.js (`js`), `moonrun` (`wasm-gc`), and native executable (`native`), covering **37** numeric/boolean output fields (panel, Drela $e^N$, wake drag, multi-element, ground effect, CST, Levenberg-Marquardt DLS inverse $C_p$, Glauert thin-airfoil, Prandtl 3D wing, and SplitMix64 Monte Carlo):
 - **Max cross-backend relative difference across all 37 fields**: **`6.05e-11`** (all 36 unit-scale fields `< 1e-11`)
 - **All 6-check physics audit certificates**: `all_audits_passed == true` on all 3 backends
-- **Standalone external consumer gate (`tools/ci-public-consumer.py`)**: Verified isolated external module (`example/airfoil-public-consumer` importing `yesuifengliu/airfoil@0.1.2` via `moon work`) across `js`, `wasm-gc`, and `native` with `--deny-warn` (`37` fields, `max_rel_diff = 6.05e-11`).
+- **Standalone external consumer gate (`tools/ci-public-consumer.py`)**: Verified isolated external module (`example/airfoil-public-consumer` importing `yesuifengliu/airfoil@0.1.3` via `moon work`) across `js`, `wasm-gc`, and `native` with `--deny-warn` (`37` fields, `max_rel_diff = 6.05e-11`).
 - **5-run median end-to-end Release timings (`python tools/bench_perf.py`, 1 warmup + 5 timed runs)**:
 
 | Target | Runtime | Median (ms) | Min (ms) | Max (ms) | Mean (ms) |
@@ -66,4 +66,4 @@ Executed identical compiled release binaries (`examples/public_consumer`) across
 
 - `tools/ci-consumers.py`: **37 / 37** real Node.js CLI process invocations passed covering all **20** subcommands (including `inverse-cp`), `--stdin`, `--ncrit`, `--transition`, `--audit-gate`, atomic exclusive `--save` (plus `EEXIST` non-overwrite protection), UTF-8 rejection, and closed stdout handling.
 - `tools/ci-public-consumer.py`: **3 / 3** backends (`js`, `wasm-gc`, `native`) verified in an isolated `moon work` external module workspace (`--deny-warn`, 37 fields, `max_rel_diff = 6.05e-11`).
-- `tools/ci-package.py`: Verified `yesuifengliu-airfoil-0.1.2.zip` (**58** clean entries, exact OSI Apache-2.0 `LICENSE` SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30` pinned to LF via `.gitattributes`, complete MoonBit sources, zero `verification/` or `.py` leakage via `.moonignore`) and rejected all **11** adversarial archive mutants.
+- `tools/ci-package.py`: Verified `yesuifengliu-airfoil-0.1.3.zip` (**58** clean entries, exact OSI Apache-2.0 `LICENSE` SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30` pinned to LF via `.gitattributes`, complete MoonBit sources, zero `verification/` or `.py` leakage via `.moonignore`) and rejected all **11** adversarial archive mutants.

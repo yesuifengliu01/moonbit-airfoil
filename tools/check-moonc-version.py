@@ -1,10 +1,10 @@
-"""Fail CI when the installed MoonBit compiler is below the contest minimum (1.0.0-rc1)."""
+"""Fail CI when the installed MoonBit compiler is below the contest minimum (1.0.0-rc3)."""
 
 import re
 import subprocess
 
 
-MINIMUM_TEXT = "1.0.0-rc1"
+MINIMUM_TEXT = "1.0.0-rc3"
 
 
 def parse_version(text: str) -> tuple[tuple[int, int, int], int, tuple[tuple[int, int | str], ...]]:

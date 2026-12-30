@@ -1,8 +1,25 @@
 # MoonBit Airfoil
 
-纯 MoonBit 实现的亚声速翼型面元法、黏性边界层（Drela $e^N$ / Michel / 尾流积分）、多段高升力翼型、镜像法地面效应、Kulfan CST 与 Levenberg-Marquardt DLS 气动优化、Prandtl 三维有限展长升力线与 SplitMix64 制造公差/粗糙度蒙特卡洛分析库（模块名 `yesuifengliu/airfoil@0.1.2`，仓库 [yesuifengliu01/moonbit-airfoil](https://github.com/yesuifengliu01/moonbit-airfoil)）。
+纯 MoonBit 实现的亚声速翼型面元法、黏性边界层（Drela $e^N$ / Michel / 尾流积分）、多段高升力翼型、镜像法地面效应、Kulfan CST 与 Levenberg-Marquardt DLS 气动优化、Prandtl 三维有限展长升力线与 SplitMix64 制造公差/粗糙度蒙特卡洛分析库。
 
-核心基于 `moonc >= 1.0.0-rc1`（已通过 `moonc v1.0.0-rc3` 全量验证），**零第三方运行时依赖、零 C FFI**，共 22 个 MoonBit 源码文件（9,398 LOC）与 16 个测试文件（2,333 LOC，总计 11,731 行纯 MoonBit 代码），支持 **JS / Wasm-GC / Native** 三后端数值一致运行。截至 2026-12-26，对 `mooncakes.io` 本地全量索引（4,130 个包）及 GitHub 公开 MoonBit 仓库按翼型/气动概念检索，除本项目已发布的 `yesuifengliu/airfoil` 外，未见同类翼型面元法、黏性边界层（$e^N$）与三维升力线求解库。
+- **Mooncakes 包**：[`yesuifengliu/airfoil@0.1.3`](https://mooncakes.io/docs/yesuifengliu/airfoil)（`moon add yesuifengliu/airfoil`）
+- **GitHub 仓库**：[yesuifengliu01/moonbit-airfoil](https://github.com/yesuifengliu01/moonbit-airfoil)
+- **编译器要求**：`moonc >= 1.0.0-rc3`（JS / Wasm-GC / Native 三后端 debug 与 `--release` 全量验证）
+- **依赖与许可**：**零第三方运行时依赖**（仅依赖 `moonbitlang/core`）、零 C FFI、OSI **Apache-2.0**（[LICENSE](LICENSE) / [NOTICE](NOTICE) / [SOURCES.md](SOURCES.md)）
+
+共 22 个 MoonBit 源码文件（9,398 LOC）与 16 个测试文件（2,333 LOC，总计 11,731 行纯 MoonBit 代码）。截至 2026-12-26，对 `mooncakes.io` 本地全量索引（4,130 个包）及 GitHub 公开 MoonBit 仓库按翼型/气动概念检索，除本项目已发布的 `yesuifengliu/airfoil` 外，未见同类翼型面元法、黏性边界层（$e^N$）与三维升力线求解库。
+
+## 功能矩阵（Feature Matrix）
+
+| 模块 | 核心能力 | 主要入口 / 源码 | 验证状态 |
+| :--- | :--- | :--- | :---: |
+| 几何 I/O 与参数化 | Selig/Lednicer `.dat` 双向解析与序列化（UTF-8 BOM/CRLF/1-based 诊断）、NACA 4/5 位数、Joukowsky/Kármán-Trefftz、15 套内置基准 | `dat_parser.mbt`, `geometry.mbt`, `benchmarks.mbt` | **PASS** |
+| 面元法与压缩性 | 行缩放 LU 线性涡强流函数面元法、尖/钝后缘闭合、Prandtl-Glauert/Kármán-Tsien、$M_{cr}$ | `linear.mbt`, `panel.mbt` | **PASS** |
+| 黏性边界层与尾流 | Thwaites + Drela-Giles $e^N$ / Michel 子面元转捩 + Head RK4 + Squire-Young + 尾流动量积分 + VII 耦合 | `boundary_layer.mbt` | **PASS** |
+| 多段高升力与地面效应 | 任意 $K$ 段耦合求解（开缝襟翼 / 三段缝翼）+ 精确镜像法地面效应（残差 $< 10^{-14}$） | `multi_element.mbt` | **PASS** |
+| CST 拟合与 DLS 优化 | Kulfan CST 参数化与拟合、Levenberg-Marquardt DLS 逆 $C_p$（2 步降残差 `50.6×`）与约束 $L/D$ 优化 | `cst_optimizer.mbt` | **PASS** |
+| 3D 升力线与公差分析 | Glauert 薄翼、Prandtl 3D 有限展长机翼升力线、SplitMix64 制造公差与粗糙度蒙特卡洛 | `lifting_line.mbt`, `tolerance.mbt` | **PASS** |
+| 审计、CLI 与离线报告 | 6 项守恒审计证书、极曲线 CI Diff、20 子命令 CLI（原子 `--save`）、4 类 SVG、XFOIL `.pol`、离线 HTML5 报告 | `audit.mbt`, `polar.mbt`, `svg.mbt`, `report_html.mbt`, `tools/airfoil.cjs` | **PASS** |
 
 ---
 
@@ -34,7 +51,7 @@
 
 ## 安装与快速开始
 
-需要 MoonBit 工具链（`moonc >= 1.0.0-rc1`）；使用 Node CLI 或 JS 后端时需 Node.js 20+（推荐 24.x）。
+需要 MoonBit 工具链（`moonc >= 1.0.0-rc3`）；使用 Node CLI 或 JS 后端时需 Node.js 20+（推荐 24.x）。
 
 ### 作为 MoonBit 依赖库引入
 
@@ -68,12 +85,15 @@ let w3d = @airfoil.solve_lifting_line(wing, foil, @airfoil.FlowConditions::visco
 git clone https://github.com/yesuifengliu01/moonbit-airfoil.git
 cd moonbit-airfoil
 
-# 检查格式、三后端编译与全部 89 项测试（含 7 项 README.mbt.md 文档测试）
+# 检查格式、三后端编译与全部 89 项测试（debug + --release，含 7 项 README.mbt.md 文档测试）
 moon fmt --check
 moon check --target all --deny-warn
 moon test --target js --deny-warn
 moon test --target wasm-gc --deny-warn
 moon test --target native --deny-warn
+moon test --target js --release --deny-warn
+moon test --target wasm-gc --release --deny-warn
+moon test --target native --release --deny-warn
 
 # 运行综合内置示例（NACA 2412、尾流积分、Joukowsky、多段翼型、地面效应、CST 与三维机翼）
 moon run cmd/main --target wasm-gc
@@ -132,7 +152,7 @@ node tools/airfoil.cjs report naca2412 --alpha 4 --audit-gate --save report.html
 
 | 验证维度 | 实测结果 |
 | --- | --- |
-| MoonBit 全量测试（JS / Wasm-GC / Native，`--deny-warn`） | **`89 / 89`** 全部通过（82 项单元/白盒/物理不变性测试 + 7 项 `README.mbt.md` 文档测试） |
+| MoonBit 全量测试（JS / Wasm-GC / Native debug + `--release`，`--deny-warn`） | **`89 / 89`** 全部通过（82 项单元/白盒/物理不变性测试 + 7 项 `README.mbt.md` 文档测试） |
 | 白盒数学内核核验（`invariants_wbtest.mbt`） | 256 点 Gauss-Legendre 数值积分对照涡/源影响核 `< 1e-12`；Head $H \leftrightarrow H_1$ 逆映射 `< 1e-10` |
 | NumPy 对照 1：单段 5 翼型面元法 | `max \|ΔCl\| = 3.08e-14`，`max \|ΔCm\| = 7.19e-15`，`max \|ΔCp\| = 1.30e-10` |
 | NumPy 对照 2：双段开缝襟翼耦合面元法 | `CL = 2.2737`，`\|ΔCl_total\| = 7.59e-14`，`\|ΔCm\| = 2.98e-14`，`max \|ΔCl_elem\| = 4.71e-14` |

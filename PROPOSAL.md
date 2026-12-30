@@ -6,7 +6,7 @@ MoonBit Airfoil：亚声速翼型面元法、黏性边界层（Drela $e^N$）、
 
 ## 2. 项目简介
 
-MoonBit Airfoil 是用纯 MoonBit（`moonc >= 1.0.0-rc1`，已通过 `moonc v1.0.0-rc3` 全量验证；22 个源码文件 `9,398` LOC + 16 个测试文件 `2,333` LOC，共 `11,731` 行纯 MoonBit 代码）构建的航空气动分析、优化与公差验证引擎及命令行工具链。项目覆盖工业标准 Selig / Lednicer `.dat` 翼型坐标双向解析、NACA 4/5 位数与 Joukowsky / Kármán-Trefftz 共形翼型及 15 套公开气动基准；核心实现可复用行缩放主元 LU 线性涡强流函数面元法（尖/钝后缘闭合、单位迎角叠加、Prandtl-Glauert / Kármán-Tsien 压缩性与等熵临界马赫数 $M_{cr}$）、Thwaites 层流 + Drela-Giles (1987) $e^N$ 包络与 Michel 子面元分数转捩 + Head 卷吸 RK4 湍流 + Squire-Young 型阻 + 显式下游尾流动量积分及平滑弦向 VII 耦合；进一步扩展至任意 $K$ 段高升力翼型（前缘缝翼 + 主翼 + 开缝襟翼）、精确镜像法地面效应、Kulfan CST 参数化与 Levenberg-Marquardt DLS 逆 $C_p$/巡航 $L/D$ 气动优化、Glauert 薄翼理论与耦合二维黏性型阻的 Prandtl 三维有限展长机翼升力线、SplitMix64 制造公差与前缘粗糙度蒙特卡洛合格率分析、6 项物理守恒审计证书、极曲线 CI 回归门禁，以及 4 类零依赖 SVG、XFOIL `.pol` 与单文件离线 HTML5 工程报告。核心零第三方运行时依赖、零 C FFI，支持 JS / Wasm-GC / Native 三后端数值一致运行。
+MoonBit Airfoil 是用纯 MoonBit（`moonc >= 1.0.0-rc3` 全量验证；22 个源码文件 `9,398` LOC + 16 个测试文件 `2,333` LOC，共 `11,731` 行纯 MoonBit 代码）构建的航空气动分析、优化与公差验证引擎及命令行工具链。项目覆盖工业标准 Selig / Lednicer `.dat` 翼型坐标双向解析、NACA 4/5 位数与 Joukowsky / Kármán-Trefftz 共形翼型及 15 套公开气动基准；核心实现可复用行缩放主元 LU 线性涡强流函数面元法（尖/钝后缘闭合、单位迎角叠加、Prandtl-Glauert / Kármán-Tsien 压缩性与等熵临界马赫数 $M_{cr}$）、Thwaites 层流 + Drela-Giles (1987) $e^N$ 包络与 Michel 子面元分数转捩 + Head 卷吸 RK4 湍流 + Squire-Young 型阻 + 显式下游尾流动量积分及平滑弦向 VII 耦合；进一步扩展至任意 $K$ 段高升力翼型（前缘缝翼 + 主翼 + 开缝襟翼）、精确镜像法地面效应、Kulfan CST 参数化与 Levenberg-Marquardt DLS 逆 $C_p$/巡航 $L/D$ 气动优化、Glauert 薄翼理论与耦合二维黏性型阻的 Prandtl 三维有限展长机翼升力线、SplitMix64 制造公差与前缘粗糙度蒙特卡洛合格率分析、6 项物理守恒审计证书、极曲线 CI 回归门禁，以及 4 类零依赖 SVG、XFOIL `.pol` 与单文件离线 HTML5 工程报告。核心零第三方运行时依赖、零 C FFI，支持 JS / Wasm-GC / Native 三后端数值一致运行。
 
 ## 3. 项目方向与通用性说明
 
@@ -36,7 +36,7 @@ MoonBit Airfoil 是用纯 MoonBit（`moonc >= 1.0.0-rc1`，已通过 `moonc v1.0
   - **几何 I/O、面元法与黏性边界层**：Selig/Lednicer `.dat` 双向解析与序列化（兼容 UTF-8 BOM、CRLF/LF、注释与 1-based 行号诊断）、NACA 4/5 位数与 Joukowsky/Kármán-Trefftz 共形生成、15 套内置基准、刚体不变弦线归一化与平襟翼偏转；行缩放 LU 线性涡强流函数面元法（尖/钝后缘闭合、单位迎角叠加、Prandtl-Glauert/Kármán-Tsien 压缩性与等熵 $M_{cr}$）；Thwaites + Drela-Giles $e^N$ / Michel 子面元分数转捩 + Head RK4 + Ludwieg-Tillmann + Squire-Young + 显式下游尾流动量积分及平滑弦向 VII 耦合。
   - **高升力、地面效应、优化、三维机翼与公差可视化**：任意 $K$ 段耦合面元求解与几何相交/嵌套检测；风轴系精确镜像法地面效应；Kulfan CST 拟合与 Levenberg-Marquardt DLS 逆 $C_p$ / 约束 $L/D$ 优化；Glauert 薄翼理论与耦合黏性型阻的 Prandtl 三维机翼升力线；SplitMix64 制造公差 RSS 灵敏度与蒙特卡洛合格率；6 项守恒审计证书、极曲线回归 Diff、20 子命令 CLI（`tools/airfoil.cjs`，原子独占 `--save`）、4 类零依赖 SVG、XFOIL `.pol` 与单文件离线 HTML5 工程报告。
 - **验证与实测精度（`moonc v1.0.0-rc3` 全绿）**：
-  - JS / Wasm-GC / Native 三后端 **`89 / 89`** 测试（含 `invariants_wbtest.mbt` 中 8 项白盒 256 点高斯积分/核函数不变量与 7 项 `README.mbt.md` 文档测试，`--deny-warn`）及 15 基准 6 项守恒审计 **`30 / 30`** 全绿。
+  - JS / Wasm-GC / Native 三后端 debug 与 `--release` 模式 **`89 / 89`** 测试（含 `invariants_wbtest.mbt` 中 8 项白盒 256 点高斯积分/核函数不变量与 7 项 `README.mbt.md` 文档测试，`--deny-warn`）及 15 基准 6 项守恒审计 **`30 / 30`** 全绿。
   - 独立 Python + NumPy 5 类对照（`verification/verify_oracle.py`）实测：单段 5 翼型 `max |ΔCl| = 3.08e-14`、`max |ΔCm| = 7.19e-15`、`max |ΔCp| = 1.30e-10`；双段开缝襟翼 `|ΔCl| = 7.59e-14`；镜像法地面效应 `|ΔCl| = 8.82e-14`（地面流线残差 `3.28e-15`）；Prandtl 三维升力线 `ΔCL = ΔCDi = Δe = 0.0`；Joukowsky 140 面元对称翼型相对误差 `0.022%`、弯度翼型 `0.80%`；DLS 逆 $C_p$ 2 步降低残差 **`50.6×`**。
   - 独立外部模块消费验证（`tools/ci-public-consumer.py` 经 `moon work` 隔离构建 `examples/public_consumer`）：JS / Wasm-GC / Native 三后端 37 项字段最大相对偏差 **`6.05e-11`**；5 次中位数 Release 端到端耗时（`tools/bench_perf.py`）：Wasm-GC **`177.15 ms`**、Native **`204.27 ms`**、JS **`283.63 ms`**。
   - `tools/ci-consumers.py` **37 / 37**（20 子命令）与 `tools/ci-package.py`（58 文件纯净归档 + `.moonignore` 零 `verification/`/`.py` 泄漏 + 11 类恶意/残缺变异拒绝）全部通过。
@@ -57,5 +57,5 @@ MoonBit Airfoil 是用纯 MoonBit（`moonc >= 1.0.0-rc1`，已通过 `moonc v1.0
 ## 8. GitHub 仓库与提交记录
 
 - **仓库链接**：https://github.com/yesuifengliu01/moonbit-airfoil
-- **Mooncakes 包**：https://mooncakes.io/docs/yesuifengliu/airfoil （已发布 `yesuifengliu/airfoil@0.1.2`，`build_status: success`，支持 `moon add yesuifengliu/airfoil`）
-- **提交记录与 CI**：`main` 分支包含清晰的阶段性原子提交，内置完整 `.github/workflows/ci.yml`（覆盖 `tools/check-moonc-version.py` `moonc >= 1.0.0-rc1` 下限且通过 `moonc v1.0.0-rc3` 全量验证、`moon fmt --check`、全部 4 份 `.mbti` 一致性、三后端 `--deny-warn` 检查 / 89 项测试 / Release 构建、58 文件纯净归档 + `.moonignore` 零 `verification/`/`.py` 泄漏 + 11 类变异拒绝的 `tools/ci-package.py`、37 项 20 子命令 CLI 契约 `tools/ci-consumers.py`、三后端独立外部消费验证 `tools/ci-public-consumer.py`、5 次中位数 Release 性能基准 `tools/bench_perf.py`、`cmd/main` / `cmd/render_report` 独立示例与 5 类 Python+NumPy 对照 `verification/verify_oracle.py`，完整实测数据见 `VALIDATION.md`）。
+- **Mooncakes 包**：https://mooncakes.io/docs/yesuifengliu/airfoil （已发布 `yesuifengliu/airfoil@0.1.3`，`build_status: success`，支持 `moon add yesuifengliu/airfoil`）
+- **提交记录与 CI**：`main` 分支包含清晰的阶段性原子提交，内置完整 `.github/workflows/ci.yml`（覆盖 `tools/check-moonc-version.py` `moonc >= 1.0.0-rc3` 底线、`moon fmt --check`、全部 4 份 `.mbti` 一致性、三后端 `--deny-warn` 检查 / debug 与 `--release` 89 项测试 / Release 构建、58 文件纯净归档 + `.moonignore` 零 `verification/`/`.py` 泄漏 + 11 类变异拒绝的 `tools/ci-package.py`、37 项 20 子命令 CLI 契约 `tools/ci-consumers.py`、三后端独立外部消费验证 `tools/ci-public-consumer.py`、5 次中位数 Release 性能基准 `tools/bench_perf.py`、`cmd/main` / `cmd/render_report` 独立示例与 5 类 Python+NumPy 对照 `verification/verify_oracle.py`，完整实测数据见 `VALIDATION.md`）。

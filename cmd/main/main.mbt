@@ -12,7 +12,7 @@ fn main raise {
     10.0,
     2.0,
   )
-  println("=== MoonBit Airfoil v0.1.1 ===")
+  println("=== MoonBit Airfoil v0.1.3 ===")
   println(
     "Airfoil: " +
     metrics.name +
@@ -41,7 +41,8 @@ fn main raise {
         " CD_wake=" +
         @airfoil.integrate_wake_drag(u, l).to_string(),
       )
-    _ => ()
+    (None, _) | (_, None) =>
+      println("Wake momentum cross-check: inviscid mode (N/A)")
   }
   match (polar.alpha_zero_lift_deg, polar.ld_max, polar.aerodynamic_center_x) {
     (Some(azl), Some(ld), Some(xac)) =>
@@ -53,7 +54,8 @@ fn main raise {
         " | x_ac=" +
         xac.to_string(),
       )
-    _ => ()
+    (None, _, _) | (_, None, _) | (_, _, None) =>
+      println("Polar summary: insufficient converged points")
   }
   // Exact Joukowsky conformal cross-check
   let jouk = @airfoil.Airfoil::joukowsky(-0.08, 0.06, n_panels=140)
