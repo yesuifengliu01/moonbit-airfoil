@@ -1,8 +1,8 @@
 # MoonBit Airfoil
 
-纯 MoonBit 实现的亚声速翼型面元法、黏性边界层（Drela $e^N$ / Michel / 尾流积分）、多段高升力翼型、镜像法地面效应、Kulfan CST 与 Levenberg-Marquardt DLS 气动优化、Prandtl 三维有限展长升力线与 SplitMix64 制造公差/粗糙度蒙特卡洛分析库（模块名 `yesuifengliu/airfoil@0.1.1`，仓库 [yesuifengliu01/moonbit-airfoil](https://github.com/yesuifengliu01/moonbit-airfoil)）。
+纯 MoonBit 实现的亚声速翼型面元法、黏性边界层（Drela $e^N$ / Michel / 尾流积分）、多段高升力翼型、镜像法地面效应、Kulfan CST 与 Levenberg-Marquardt DLS 气动优化、Prandtl 三维有限展长升力线与 SplitMix64 制造公差/粗糙度蒙特卡洛分析库（模块名 `yesuifengliu/airfoil@0.1.2`，仓库 [yesuifengliu01/moonbit-airfoil](https://github.com/yesuifengliu01/moonbit-airfoil)）。
 
-核心基于 `moonc >= 1.0.0-rc1`，**零第三方运行时依赖、零 C FFI**，共 22 个 MoonBit 源码文件（8,986 LOC）与 16 个测试文件（2,191 LOC，总计 11,177 行纯 MoonBit 代码），支持 **JS / Wasm-GC / Native** 三后端数值一致运行。检索 `mooncakes.io` 全量已发布包（4,281 个模块，2026-12-06）及 GitHub 公开 MoonBit 仓库，生态中无同类翼型与机翼气动分析优化库。
+核心基于 `moonc >= 1.0.0-rc1`（已通过 `moonc v1.0.0-rc3` 全量验证），**零第三方运行时依赖、零 C FFI**，共 22 个 MoonBit 源码文件（9,398 LOC）与 16 个测试文件（2,333 LOC，总计 11,731 行纯 MoonBit 代码），支持 **JS / Wasm-GC / Native** 三后端数值一致运行。截至 2026-12-26，对 `mooncakes.io` 本地全量索引（4,130 个包）及 GitHub 公开 MoonBit 仓库按翼型/气动概念检索，除本项目已发布的 `yesuifengliu/airfoil` 外，未见同类翼型面元法、黏性边界层（$e^N$）与三维升力线求解库。
 
 ---
 
@@ -139,10 +139,10 @@ node tools/airfoil.cjs report naca2412 --alpha 4 --audit-gate --save report.html
 | NumPy 对照 3：镜像法地面效应（`h/c = 0.25`） | `CL/CL_∞ = 1.1238`，`\|ΔCl\| = 8.82e-14`，地面流线残差 `3.28e-15` |
 | NumPy 对照 4：Prandtl 三维升力线（`AR = 8` 梯形扭转翼） | `CL_3D = 0.5897`，`Oswald e = 0.9810`，`ΔCL = 0.0`、`ΔCDi = 0.0`、`Δe = 0.0` |
 | 精确解析 Joukowsky 共形对照（140 面元） | 对称翼型 `α = 5°` 相对误差 `0.022%`；弯度翼型 `α = 4°` 相对误差 `0.80%` |
-| 三后端交叉一致性（`examples/public_consumer`，37 项输出字段） | JS vs Wasm-GC vs Native **最大相对偏差 `6.05e-11`**（36 项常规输出 `< 1e-11`，含 DLS 逆 $C_p$ 与 SplitMix64 蒙特卡洛） |
+| 三后端交叉一致性（`examples/public_consumer` / `tools/ci-public-consumer.py`，37 项字段） | 独立外部模块 JS vs Wasm-GC vs Native **最大相对偏差 `6.05e-11`**（5 次中位数 Release 耗时：Wasm-GC `177.15 ms` / Native `204.27 ms` / JS `283.63 ms`） |
 | 15 套内置基准 6 项物理守恒审计（无黏 + 黏性耦合） | **`30 / 30`** 全部 `PASS` |
 | Node CLI 真实进程契约门禁（`tools/ci-consumers.py`） | **`37 / 37`** 通过（覆盖 20 个子命令、`--stdin`、原子独占 `--save` 防覆盖与错误退出码） |
-| Mooncakes 归档与变异拒绝门禁（`tools/ci-package.py`） | 62 项归档完整校验 + 7 类恶意/残缺变异体全部拒绝 |
+| Mooncakes 归档与变异拒绝门禁（`tools/ci-package.py`） | 58 项纯净归档完整校验（OSI Apache-2.0 `LICENSE` SHA-256 逐字节校验 + `.moonignore` 零 `verification/`/Python 泄漏）+ 11 类恶意/残缺变异体全部拒绝 |
 
 ---
 

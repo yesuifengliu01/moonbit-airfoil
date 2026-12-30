@@ -24,14 +24,19 @@ REQUIRED = (
     "tolerance.mbt",
     "polar.mbt",
     "audit.mbt",
+    "pkg.generated.mbti",
     "README.md",
+    "README.mbt.md",
+    "PROPOSAL.md",
+    "SOURCES.md",
+    "VALIDATION.md",
     "LICENSE",
     "NOTICE",
     "examples/naca2412.dat",
     "examples/naca0012_lednicer.dat",
     "tools/airfoil.cjs",
 )
-FORBIDDEN_DIRS = {"_build", ".git", ".mooncakes", ".repos", "node_modules", "__pycache__"}
+FORBIDDEN_DIRS = {"_build", "target", ".git", ".mooncakes", ".repos", "node_modules", "__pycache__", "verification"}
 FORBIDDEN_FILES = {"credentials.json", ".env", "id_rsa", "id_ed25519"}
 
 
@@ -66,7 +71,9 @@ def verify_archive(archive: pathlib.Path) -> int:
             if name.startswith("/") or "\\" in name or ":" in name or any(p in ("", ".", "..") for p in parts):
                 raise ValueError(f"unsafe entry name {name!r}")
             if any(p.lower() in FORBIDDEN_DIRS for p in parts):
-                raise ValueError(f"build/cache entry {name!r}")
+                raise ValueError(f"forbidden directory entry {name!r}")
+            if name.lower().endswith(".py"):
+                raise ValueError(f"offline python verification/tooling entry {name!r}")
             if parts[-1].lower() in FORBIDDEN_FILES:
                 raise ValueError(f"credential entry {name!r}")
             if stat.S_ISLNK(info.external_attr >> 16):
@@ -111,10 +118,14 @@ def main() -> None:
     mutants = {
         "missing-readme": ("missing required file README.md", lambda n, d: None if n == "README.md" else d, None),
         "altered-license": ("stale or altered required file LICENSE", lambda n, d: b"MIT" if n == "LICENSE" else d, None),
+        "missing-notice": ("missing required file NOTICE", lambda n, d: None if n == "NOTICE" else d, None),
         "credential": ("credential entry", lambda n, d: d, ("credentials.json", b"{}")),
-        "build-artifact": ("build/cache entry", lambda n, d: d, ("_build/x.js", b"x")),
+        "build-artifact": ("forbidden directory entry", lambda n, d: d, ("_build/x.js", b"x")),
+        "leaked-verification": ("forbidden directory entry", lambda n, d: d, ("verification/verify_oracle.py", b"# oracle")),
+        "leaked-python": ("offline python verification/tooling entry", lambda n, d: d, ("tools/ci-package.py", b"# ci")),
         "unsafe-path": ("unsafe entry name", lambda n, d: d, ("../escape", b"x")),
         "missing-svg": ("missing MoonBit source svg.mbt", lambda n, d: None if n == "svg.mbt" else d, None),
+        "stale-panel": ("stale or altered required file panel.mbt", lambda n, d: b"stale" if n == "panel.mbt" else d, None),
         "extra-source": ("unexpected MoonBit source ghost.mbt", lambda n, d: d, ("ghost.mbt", b"")),
     }
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="pkg-gate-", dir=BUILD))

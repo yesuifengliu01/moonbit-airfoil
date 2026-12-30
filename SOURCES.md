@@ -21,6 +21,24 @@ All MoonBit source files, CLI wrappers, SVG/HTML renderers, fixtures, and verifi
 13. **Deterministic PRNG**: G. L. Steele Jr., D. Lea & C. H. Flood, "Fast Splittable Pseudorandom Number Generators" (SplitMix64), OOPSLA (2014).
 14. **Coordinate Formats**: Standard UIUC Selig & Lednicer `.dat` ASCII coordinate conventions.
 
+## File-by-File Distribution-Rights & Provenance Inventory
+
+Every source directory, built-in benchmark preset, example `.dat` fixture, CLI wrapper, and offline verification script in `yesuifengliu/airfoil` is classified under an explicit 3-tier provenance and redistribution basis:
+
+| Repository Path / Asset | Tier & Provenance | License / Redistribution Basis | Included in `mooncakes.io` Archive? |
+| :--- | :--- | :--- | :---: |
+| `*.mbt` (22 source + 16 test files), `cmd/**`, `js/**`, `README.mbt.md` | **Tier 1 (Original Clean-Room Implementation)** — authored in pure MoonBit 1.0 from public textbook equations; zero XFOIL Fortran or third-party code copied or linked | Apache-2.0 (`LICENSE`), unrestricted redistribution | **Yes** |
+| `benchmarks.mbt` (14 analytical presets: `naca0009`..`naca24112`, `joukowsky_*`, `karman_trefftz`, `naca2412_flap10`) | **Tier 2 / Public-Domain Closed-Form Equations** — dynamically evaluated at runtime from Abbott & von Doenhoff (1959) NACA 4/5-digit and conformal-mapping formulas (zero scraped coordinate tables) | Apache-2.0 (`LICENSE`), mathematical formulas uncopyrightable & public domain | **Yes** |
+| `benchmarks.mbt` / `cst_optimizer.mbt` (`cst_supercritical` / `CST-Supercritical-115`) | **Tier 1 (Original Synthetic)** — 6-weight synthetic Kulfan CST preset authored directly for this package | Apache-2.0 (`LICENSE`), unrestricted redistribution | **Yes** |
+| `examples/naca2412.dat` | **Tier 1 (Original Analytical Generation)** — 120-panel Selig format generated directly by this package's closed-TE NACA 4-digit formula (NOT copied from UIUC Airfoil Database or XFOIL) | Apache-2.0 (`LICENSE`), unrestricted redistribution | **Yes** |
+| `examples/naca0012_lednicer.dat` | **Tier 1 (Original Analytical Generation)** — 120-panel Lednicer format generated directly by this package's closed-TE NACA 0012 formula (`max \|dy\| = 5.48e-7` rounding vs analytical curve; NOT copied from UIUC) | Apache-2.0 (`LICENSE`), unrestricted redistribution | **Yes** |
+| `examples/public_consumer/{moon.pkg,main.mbt,pkg.generated.mbti}` | **Tier 1 (Original Synthetic)** — sub-package inheriting root `moon.mod` `Apache-2.0` license; standalone `moon work` test harness also emits `license = "Apache-2.0"` | Apache-2.0 (`LICENSE`), unrestricted redistribution | **Yes** |
+| `tools/airfoil.cjs` | **Tier 1 (Original Synthetic)** — zero-dependency Node.js CLI wrapper (20 subcommands) | Apache-2.0 (`LICENSE`), unrestricted redistribution | **Yes** |
+| `tools/*.py` (`bench_perf.py`, `check-moonc-version.py`, `ci-*.py`) | **Tier 1 (Original Repo Tooling)** — repository CI, benchmark & packaging verification scripts | Apache-2.0 (`LICENSE`), excluded from published package via `.moonignore` | **No** (excluded by `.moonignore`) |
+| `verification/verify_oracle.py` | **Tier 1 (Original Offline Harness)** — independent Python + NumPy solver run strictly offline & in CI | Apache-2.0 (`LICENSE`), excluded from published package via `.moonignore` and enforced by `tools/ci-package.py` | **No** (excluded by `.moonignore`) |
+
+No third-party copyrighted coordinate databases (e.g. scraped UIUC archives), proprietary airfoil catalogs, `CC-BY-NC`, `GPL`/`LGPL` source code, or `All Rights Reserved` files are stored in this repository or shipped in any published archive.
+
 ## External Offline Verification Tooling (Not Bundled)
 
-- **Python 3 + NumPy** (`verification/verify_oracle.py`, NumPy license: `BSD-3-Clause`): used strictly offline and in CI to independently solve single-element, multi-element, ground-effect, and 3D lifting-line systems and verify three-backend parity. Not imported, linked, or packaged into MoonBit runtime artifacts.
+- **Python 3 + NumPy** (`verification/verify_oracle.py`, NumPy license: `BSD-3-Clause`): used strictly offline and in CI to independently solve single-element, multi-element, ground-effect, and 3D lifting-line systems and verify three-backend parity. Root `.moonignore` excludes `verification/` and `tools/*.py` from `moon package`, and `tools/ci-package.py` mechanically rejects any archive containing `verification/` or `.py` entries, guaranteeing zero Python code or external binaries are packaged into `mooncakes.io` artifacts.
